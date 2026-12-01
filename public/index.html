@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Math &amp; Code Quest — Il Dungeon della Matematica e Logica</title>
+  <meta name="description" content="Fuggi dalla fortezza risolvendo enigmi di matematica, logica e algoritmi. Pixel art, suggerimenti progressivi e classifica dei più veloci." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'><rect width='8' height='8' fill='%231a1226'/><rect x='1' y='3' width='3' height='3' fill='%23f2c14e'/><rect x='2' y='4' width='1' height='1' fill='%231a1226'/><rect x='4' y='4' width='3' height='1' fill='%23f2c14e'/><rect x='6' y='5' width='1' height='1' fill='%23f2c14e'/></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <!-- ============ TITOLO ============ -->
+  <section id="screen-title" class="screen active" aria-labelledby="game-title">
+    <div class="torch-row" aria-hidden="true">
+      <canvas class="sprite torch" data-sprite="torch" data-scale="5"></canvas>
+      <canvas class="sprite torch" data-sprite="torch" data-scale="5"></canvas>
+    </div>
+
+    <header class="title-block">
+      <p class="eyebrow">Il Dungeon della Matematica e Logica</p>
+      <h1 id="game-title" class="logo">
+        <span class="logo-line">MATH &amp; CODE</span>
+        <span class="logo-line logo-quest">QUEST</span>
+      </h1>
+      <p class="tagline">Otto stanze sigillate. Ogni serratura è un enigma.<br />Risolvili tutti e fuggi dalla fortezza.</p>
+    </header>
+
+    <div class="title-hero" aria-hidden="true">
+      <canvas class="sprite" data-sprite="door" data-scale="6"></canvas>
+      <canvas class="sprite bob" data-sprite="hero" data-scale="6"></canvas>
+      <canvas class="sprite" data-sprite="key" data-scale="5"></canvas>
+    </div>
+
+    <form id="start-form" class="panel start-panel" autocomplete="off">
+      <label for="player-name" class="label">Nome dell'avventuriero</label>
+      <div class="start-row">
+        <input id="player-name" name="name" maxlength="16" placeholder="es. Ada" required />
+        <button type="submit" class="btn btn-primary">▶ Entra nel dungeon</button>
+      </div>
+      <ul class="rules">
+        <li><span class="chip chip-gold">?</span> Suggerimenti progressivi: +30s ciascuno</li>
+        <li><span class="chip chip-red">✕</span> Risposta sbagliata: +10s</li>
+        <li><span class="chip chip-green">⏱</span> Vince chi fugge nel minor tempo</li>
+      </ul>
+    </form>
+
+    <button class="btn btn-ghost" data-goto="leaderboard">🏆 Classifica</button>
+    <p class="credits">Lavoro svolto da <strong>Gianluca Pellini</strong> e <strong>Alessandro Quaranta</strong></p>
+  </section>
+
+  <!-- ============ GIOCO ============ -->
+  <section id="screen-game" class="screen" aria-live="polite">
+    <header class="hud">
+      <div class="hud-left">
+        <span class="hud-label">Stanza</span>
+        <span id="hud-room" class="hud-value">1/8</span>
+      </div>
+      <ol id="hud-map" class="hud-map" aria-label="Mappa del dungeon"></ol>
+      <div class="hud-right">
+        <span class="hud-label">Tempo</span>
+        <span id="hud-time" class="hud-value">00:00.0</span>
+        <span id="hud-penalty" class="hud-penalty" hidden></span>
+      </div>
+    </header>
+
+    <main class="room">
+      <div class="room-scene" aria-hidden="true">
+        <canvas class="sprite torch" data-sprite="torch" data-scale="4"></canvas>
+        <canvas id="room-door" class="sprite" data-sprite="door" data-scale="5"></canvas>
+        <canvas class="sprite torch" data-sprite="torch" data-scale="4"></canvas>
+      </div>
+
+      <article class="panel puzzle-panel">
+        <p id="room-kicker" class="kicker"></p>
+        <h2 id="room-title" class="room-title"></h2>
+        <p id="room-story" class="story"></p>
+        <div id="puzzle" class="puzzle"></div>
+        <p id="feedback" class="feedback" role="status"></p>
+      </article>
+
+      <aside class="panel hint-panel" aria-labelledby="hint-heading">
+        <div class="hint-head">
+          <h3 id="hint-heading">Pergamena dei suggerimenti</h3>
+          <button id="hint-btn" class="btn btn-small btn-gold">Leggi un indizio (+30s)</button>
+        </div>
+        <ol id="hint-list" class="hint-list"></ol>
+        <p id="hint-empty" class="hint-empty">Bloccato? Gli indizi si rivelano uno alla volta, dal più vago al più chiaro.</p>
+      </aside>
+    </main>
+  </section>
+
+  <!-- ============ VITTORIA ============ -->
+  <section id="screen-win" class="screen" aria-labelledby="win-title">
+    <div class="win-scene" aria-hidden="true">
+      <canvas class="sprite" data-sprite="chest" data-scale="7"></canvas>
+      <canvas class="sprite bob" data-sprite="hero" data-scale="7"></canvas>
+    </div>
+    <h2 id="win-title" class="logo logo-small">SEI LIBERO!</h2>
+    <p class="tagline">La luce del giorno ti acceca. Sei fuggito dalla fortezza.</p>
+
+    <div class="panel win-panel">
+      <div class="win-stats">
+        <div><span class="label">Tempo finale</span><strong id="win-time">—</strong></div>
+        <div><span class="label">Indizi</span><strong id="win-hints">0</strong></div>
+        <div><span class="label">Errori</span><strong id="win-errors">0</strong></div>
+      </div>
+      <table class="splits" aria-label="Tempi per stanza">
+        <tbody id="win-splits"></tbody>
+      </table>
+      <p id="submit-status" class="feedback"></p>
+      <div class="win-actions">
+        <button id="submit-score" class="btn btn-primary">🏆 Registra in classifica</button>
+        <button class="btn btn-ghost" data-goto="title">↺ Gioca ancora</button>
+      </div>
+    </div>
+    <p class="credits">Lavoro svolto da <strong>Gianluca Pellini</strong> e <strong>Alessandro Quaranta</strong></p>
+  </section>
+
+  <!-- ============ CLASSIFICA ============ -->
+  <section id="screen-leaderboard" class="screen" aria-labelledby="lb-title">
+    <h2 id="lb-title" class="logo logo-small">CLASSIFICA</h2>
+    <p class="tagline">Le fughe più rapide dal dungeon (tempo + penalità).</p>
+    <div class="lb-grid">
+      <div class="panel">
+        <h3 class="panel-title">Fughe più veloci</h3>
+        <table class="lb-table">
+          <thead><tr><th>#</th><th>Avventuriero</th><th>Tempo</th><th>Indizi</th></tr></thead>
+          <tbody id="lb-runs"><tr><td colspan="4" class="muted">Caricamento…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <h3 class="panel-title">Record per stanza</h3>
+        <table class="lb-table">
+          <thead><tr><th>Stanza</th><th>Detentore</th><th>Tempo</th></tr></thead>
+          <tbody id="lb-rooms"><tr><td colspan="3" class="muted">Caricamento…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <button class="btn btn-ghost" data-goto="title">← Torna all'ingresso</button>
+  </section>
+
+  <!-- ============ COMPLIMENTI ============
+       Finestra che compare dopo aver aperto una porta (vedi celebrate() in main.js).
+       Dopo l'ultima porta mostra anche i crediti e il pulsante per i risultati. -->
+  <div id="celebrate" class="celebrate" role="dialog" aria-live="assertive" aria-labelledby="celebrate-title" hidden>
+    <div id="confetti" class="confetti" aria-hidden="true"></div>
+    <div class="celebrate-box">
+      <div class="celebrate-sprites" aria-hidden="true">
+        <canvas class="sprite" data-sprite="key" data-scale="5"></canvas>
+        <canvas class="sprite bob" data-sprite="hero" data-scale="7"></canvas>
+        <canvas class="sprite" data-sprite="chest" data-scale="5"></canvas>
+      </div>
+      <p class="celebrate-stars" aria-hidden="true">★ ★ ★</p>
+      <h2 id="celebrate-title" class="celebrate-title">BRAVO!</h2>
+      <p id="celebrate-msg" class="celebrate-msg"></p>
+      <p id="celebrate-credits" class="celebrate-credits" hidden>
+        Lavoro svolto da<br /><strong>Gianluca Pellini</strong> e <strong>Alessandro Quaranta</strong>
+      </p>
+      <button id="celebrate-next" class="btn btn-primary" hidden>🏆 Vedi i risultati</button>
+    </div>
+  </div>
+
+  <!-- Script: prima gli sprite, poi le stanze, infine la logica del gioco -->
+  <script src="/js/sprites.js"></script>
+  <script src="/js/rooms.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

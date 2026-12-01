@@ -1,0 +1,10 @@
+{
+  "name": "math-code-quest",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Il Dungeon della Matematica e Logica — puzzle di matematica e logica in pixel art",
+  "dependencies": {
+    "@netlify/database": "^2.0.1"
+  }
+}
